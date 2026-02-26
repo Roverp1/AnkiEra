@@ -1,0 +1,8 @@
+readera-backups/
+result/
+
+.env
+__pycache__/
+*.pyc
+state.db
+.direnv/

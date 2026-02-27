@@ -19,7 +19,7 @@
           buildInputs = let
             python3WithPkgs = pkgs.python3.withPackages (ps:
               with ps; [
-                google-generativeai
+                google-genai
                 genanki
               ]);
           in [python3WithPkgs];

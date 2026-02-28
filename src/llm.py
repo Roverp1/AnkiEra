@@ -1,7 +1,7 @@
-import json
 from os import environ
-from typing import TypedDict, cast
+from typing import TypedDict
 from google import genai
+from google.genai.types import GenerateContentConfig
 
 from src.types import Citation
 
@@ -14,9 +14,22 @@ def simplify_definition(citation: Citation) -> LlmSimplifiedDefinitionResponse:
     if api_key is None:
         raise ValueError("GEMINI_API_KEY not found in environment")
 
+    response_schema = GenerateContentConfig(
+        response_mime_type="application/json",
+        response_schema={
+            "type": "object",
+            "properties": {
+                "definition": {"type": "string"},
+                "example": {"type": "string"}
+            },
+            "required": ["definition", "example"]
+        }
+    )
+
     with genai.Client(api_key=api_key) as client:
         response = client.models.generate_content( # pyright: ignore[reportUnknownMemberType]
             model='gemini-2.5-flash',
+            config=response_schema,
             contents=f"""
 Jesteś doświadczonym nauczycielem polskiego jako obcego (poziom B1-B2-C1). Twoim zadaniem jest stworzyć KRÓTKĄ, NATURALNĄ, codzienną definicję w języku polskim, która naprawdę pomaga zapamiętać i zrozumieć słowo na zawsze.
 
@@ -27,12 +40,6 @@ Zasady (bardzo ważne, trzymaj się ich ściśle):
 - Nie wymieniaj 3-4 synonimów, nie pisz „czyli”, „oznacza też”, „w przenośni”
 - Definicja ma być konkretna i trochę „życiowa” – najlepiej, żeby brzmiała jak coś, co powiedziałby native w rozmowie
 - Na końcu DODAJ JEDNO bardzo proste, naturalne zdanie z tym słowem (najlepiej codzienne, nie z Wiedźmina, nie literackie)
-
-Format odpowiedzi – TYLKO to, nic więcej (WAŻNE: użyj parsowalnego formatu JSON):
-{{
-    "definition": "[tu krótka definicja]",
-    "example": "[jedno proste zdanie]"
-}}
 
 Przykład:
     Z takim wejściem:
@@ -52,16 +59,17 @@ definicja: {citation["note_extra"]}
 """
         )
 
-        raw_response = response.text
-        if raw_response is None:
-            raise ConnectionError("Failed to get response from llm")
+        parsed_response = response.parsed
+        if parsed_response is None:
+            raise ConnectionError("Failed to get response from llm") # correct error type?
 
-        try:
-            parsed_response = cast(LlmSimplifiedDefinitionResponse, json.loads(raw_response))
-        except json.JSONDecodeError as e:
-            print("Falide to parse llm response as json")
-            raise e
+        if not isinstance(parsed_response, dict):
+            raise TypeError(f"Expected dict response, got {type(parsed_response)}")
+
+        result: LlmSimplifiedDefinitionResponse = {
+            "definition": parsed_response["definition"],
+            "example": parsed_response["example"]
+        }
 
 
-
-    return parsed_response
+    return result

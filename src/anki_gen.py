@@ -5,6 +5,8 @@ import genanki # pyright: ignore[reportMissingTypeStubs]
 
 from .types import Card
 
+FONT_DIR = Path(__file__).parent.parent / "media" / "fonts"
+
 
 def generate_anki_deck(book_title: str, cards: list[Card]) -> Path:
     POLISH_VOCAB_MODEL_ID = get_id("Vocabulary Model")
@@ -34,16 +36,32 @@ def generate_anki_deck(book_title: str, cards: list[Card]) -> Path:
         ],
 
         css='''
+            /* === FONTS === */
+            @font-face {
+                font-family: 'Futura PT';
+                src: url('FuturaCyrillicBook.ttf');
+                font-weight: normal;
+            }
+            @font-face {
+                font-family: 'Futura PT';
+                src: url('FuturaCyrillicBold.ttf');
+                font-weight: bold;
+            }
+            @font-face {
+                font-family: 'Custom Georgia';
+                src: url('Georgia.ttf');
+            }
+
             /* === SOLARIZED LIGHT THEME - MINIMAL === */
             .card {
-                font-family: 'Futura', Arial, 'PT Sans', sans-serif;
+                font-family: 'Futura PT', Arial, sans-serif;
                 font-size: 18px;
                 text-align: center;
                 color: #073642;
             }
             /* Front side - Word */
             .word {
-                font-family: Georgia, 'PT Serif', 'Times New Roman', serif;
+                font-family: 'Custom Georgia', Georgia, serif;
                 font-size: 32px;
                 font-weight: bold;
                 color: #cb4b16;
@@ -59,17 +77,16 @@ def generate_anki_deck(book_title: str, cards: list[Card]) -> Path:
             }
             /* Back side - Definition */
             .definition {
-                font-family: 'Futura', Arial, 'PT Sans', sans-serif;
+                font-family: 'Futura PT', Arial, sans-serif;
                 font-size: 20px;
                 color: #2aa198;
                 margin: 15px 0;
-                font-weight: 500;
                 line-height: 1.4;
                 text-align: left;
             }
             /* Back side - Example sentence */
             .example {
-                font-family: Georgia, 'PT Serif', 'Times New Roman', serif;
+                font-family: 'Custom Georgia', Georgia, serif;
                 font-size: 16px;
                 font-style: italic;
                 color: #586e75;
@@ -115,7 +132,17 @@ def generate_anki_deck(book_title: str, cards: list[Card]) -> Path:
 
     generated_file_path = output_path / f"{book_title}-{datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}.apkg"
 
-    genanki.Package(book_deck).write_to_file(generated_file_path) # pyright: ignore[reportUnknownMemberType]
+    package = genanki.Package(book_deck)
+    
+    media_files: list[Path] = []
+    if FONT_DIR.exists():
+        for font_file in FONT_DIR.glob("*.ttf"):
+            media_files.append(font_file)
+    
+    if media_files:
+        package.media_files = media_files
+    
+    package.write_to_file(generated_file_path) # pyright: ignore[reportUnknownMemberType]
 
     return generated_file_path
 

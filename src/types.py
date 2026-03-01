@@ -7,7 +7,7 @@ class Citation(TypedDict):
     note_modified_time: int
 
 class BookData(TypedDict):
-    doc_title: str
+    doc_title: str | None
 
 class Book(TypedDict):
     data: BookData
@@ -15,3 +15,10 @@ class Book(TypedDict):
 
 class LibraryJson(TypedDict):
     docs: list[Book]
+
+class Card(TypedDict):
+    word: str
+    definition: str
+    example_sentence: str
+    image: str
+

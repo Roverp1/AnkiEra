@@ -1,14 +1,10 @@
 from datetime import datetime
 import hashlib
 from pathlib import Path
-from typing import TypedDict
 import genanki # pyright: ignore[reportMissingTypeStubs]
 
+from .types import Card
 
-class Card(TypedDict):
-    word: str
-    definition: str
-    example_sentence: str
 
 def generate_anki_deck(book_title: str, cards: list[Card]) -> Path:
     POLISH_VOCAB_MODEL_ID = get_id("Vocabulary Model")
@@ -20,15 +16,83 @@ def generate_anki_deck(book_title: str, cards: list[Card]) -> Path:
         fields=[
             {"name": "Word"},
             {"name": "Definition"},
-            {"name": "ExampleSentence"}
+            {"name": "ExampleSentence"},
+            {"name": "Image"}
         ],
         templates=[
             {
                 "name": "Card 1",
-                "qfmt": "{{Word}}",
-                "afmt": '{{FrontSide}}<hr id="answer">{{Definition}}<br><br>{{ExampleSentence}}>'
+                "qfmt": '<div class="word">{{Word}}</div>',
+                "afmt": '''
+                        {{FrontSide}}
+                        <hr>
+                        <div class="definition">{{Definition}}</div>
+                        {{#Image}}<img class="card-image" src="{{Image}}">{{/Image}}
+                        <div class="example">{{ExampleSentence}}</div>
+                '''
             }
-        ]
+        ],
+
+        css='''
+            /* === SOLARIZED LIGHT THEME - MINIMAL === */
+            .card {
+                font-family: 'Futura', Arial, 'PT Sans', sans-serif;
+                font-size: 18px;
+                text-align: center;
+                color: #073642;
+            }
+            /* Front side - Word */
+            .word {
+                font-family: Georgia, 'PT Serif', 'Times New Roman', serif;
+                font-size: 32px;
+                font-weight: bold;
+                color: #cb4b16;
+                margin: 20px 0;
+                letter-spacing: 0.3px;
+            }
+            /* Horizontal rule */
+            hr {
+                border: 0;
+                border-top: 1px solid #93a1a1;
+                margin: 20px auto;
+                width: 92%;
+            }
+            /* Back side - Definition */
+            .definition {
+                font-family: 'Futura', Arial, 'PT Sans', sans-serif;
+                font-size: 20px;
+                color: #2aa198;
+                margin: 15px 0;
+                font-weight: 500;
+                line-height: 1.4;
+                text-align: left;
+            }
+            /* Back side - Example sentence */
+            .example {
+                font-family: Georgia, 'PT Serif', 'Times New Roman', serif;
+                font-size: 16px;
+                font-style: italic;
+                color: #586e75;
+                margin: 20px 0;
+                line-height: 1.5;
+                text-align: left;
+                padding-left: 15px;
+                border-left: 2px solid #93a1a1;
+            }
+            /* Image styling */
+            .card-image {
+                max-width: 350px;
+                width: 85%;
+                height: auto;
+                margin: 20px 0;
+                border-radius: 6px;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+                display: block;
+            }
+            .card-image[src=""] {
+              display: none !important;
+            }
+        '''
     )
 
     book_deck = genanki.Deck(
@@ -39,7 +103,7 @@ def generate_anki_deck(book_title: str, cards: list[Card]) -> Path:
     for card in cards:
         card_note = genanki.Note(
             model=vocabulary_model,
-            fields=[card["word"], card["definition"], card["example_sentence"]]
+            fields=[card["word"], card["definition"], card["example_sentence"], card["image"]]
         )
 
         book_deck.add_note(card_note) # pyright: ignore[reportUnknownMemberType]

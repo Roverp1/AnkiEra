@@ -1,7 +1,10 @@
 import sys
 
-from src.parser import parse_citations, process_citations, find_latest_backup
-from src.state import init_db, is_processed
+from src.anki_gen import generate_anki_deck
+from src.llm import simplify_definition
+from src.parser import parse_citations, find_latest_backup
+from src.state import init_db, is_processed, mark_processed
+from src.types import Card, Citation
 
 
 def main():
@@ -32,9 +35,39 @@ def main():
 
     print(f"Found {len(filtered_citations)} new citations")
 
-    process_citations(citations)
+    process_citations(book_title, filtered_citations)
+
+
+def process_citations(book_title: str, citations: list[Citation]) -> None:
+    cards: list[Card] = []
+
+    for citation in citations:
+        try:
+            simplified_def = simplify_definition(citation)
+            # print(f"simplified_def: {simplified_def}")
+            card: Card = {
+                    "word": citation["note_body"],
+                    "definition": simplified_def["definition"],
+                    "example_sentence": simplified_def["example"],
+                    "image": ""
+                    }
+            cards.append(card)
+            mark_processed(citation, book_title)
+            # break
+        except Exception as e:
+            print(f"Failed to process citation '{citation["note_body"]}: {e}")
+            continue
+
+    if not cards:
+        print("No cards were successfully created")
+        return
+
+
+    generated_deck_path = generate_anki_deck(book_title, cards)
+    print(f"Anki deck generated at: {generated_deck_path}")
 
 
 
 if __name__ == "__main__":
     main()
+

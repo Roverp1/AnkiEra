@@ -40,6 +40,7 @@ Zasady (bardzo ważne, trzymaj się ich ściśle):
 - Nie wymieniaj 3-4 synonimów, nie pisz „czyli”, „oznacza też”, „w przenośni”
 - Definicja ma być konkretna i trochę „życiowa” – najlepiej, żeby brzmiała jak coś, co powiedziałby native w rozmowie
 - Na końcu DODAJ JEDNO bardzo proste, naturalne zdanie z tym słowem (najlepiej codzienne, nie z Wiedźmina, nie literackie)
+- W przykładzie OBLIGATORYJNIE wyróżnij słowo pogrubieniem: <strong>słowo</strong>
 
 Przykład:
     Z takim wejściem:
@@ -50,7 +51,7 @@ Przykład:
     Tak ma wyglądać wynik:
         {{
             "definition": "taki, co udaje bardzo mądrego i wszystkich denerwuje swoim zachowaniem"
-            "example": "Przestań być taki przemądrzały, nikt cię nie lubi, jak tak gadasz."
+            "example": "Przestań być taki <strong>przemądrzały</strong>, nikt cię nie lubi, jak tak gadasz."
         }}
 
 Teraz przetwórz to:

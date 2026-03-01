@@ -51,6 +51,11 @@ def generate_anki_deck(book_title: str, cards: list[Card]) -> Path:
                 font-family: 'Custom Georgia';
                 src: url('Georgia.ttf');
             }
+            @font-face {
+                font-family: 'Custom Georgia';
+                src: url('Georgia.ttf');
+                font-weight: bold;
+            }
 
             /* === SOLARIZED LIGHT THEME - MINIMAL === */
             .card {
@@ -95,6 +100,10 @@ def generate_anki_deck(book_title: str, cards: list[Card]) -> Path:
                 text-align: left;
                 padding-left: 15px;
                 border-left: 2px solid #93a1a1;
+            }
+
+            .example strong {
+                font-weight: bold;
             }
             /* Image styling */
             .card-image {

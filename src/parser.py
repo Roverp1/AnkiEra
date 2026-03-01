@@ -13,7 +13,6 @@ def find_latest_backup() -> Path | None:
 
     bak_files: list[Path] = []
     for file in backup_dir.iterdir():
-        print(f"Foud file: {file}")
         if file.name.endswith(".bak"):
             bak_files.append(file)
 
@@ -24,6 +23,7 @@ def find_latest_backup() -> Path | None:
     sorted_bak_files = sorted(bak_files, key=lambda x: x.stat().st_mtime, reverse=True)
 
     latest_backup = sorted_bak_files[0]
+    print(f"Foud latest backup: {latest_backup}")
     return latest_backup
 
 
@@ -48,7 +48,8 @@ def parse_citations(backup_path: Path, title: str) -> list[Citation]:
         docs = library_json["docs"]
         book: Book | None = None
         for doc in docs:
-            if doc["data"]["doc_title"] == title:
+            doc_title = doc.get("data", {}).get("doc_title")
+            if doc_title == title:
                 book = doc
                 break
 
@@ -60,5 +61,3 @@ def parse_citations(backup_path: Path, title: str) -> list[Citation]:
 
         return filtered_citations
 
-def process_citations(citations: list[Citation]) -> None:
-    print("TODO: process citations")

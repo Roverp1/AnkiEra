@@ -34,10 +34,28 @@
         "type": "github"
       }
     },
+    "nixpkgs-kotlin-lsp": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1768469184,
+        "narHash": "sha256-kPIiM9NYE1Xi1OFB0vNwBk27FDE0B73q6wox5jaZjnI=",
+        "owner": "p-louis",
+        "repo": "nixpkgs",
+        "rev": "8713d58358e2bf1d5b773ae64565436f74cad136",
+        "type": "github"
+      },
+      "original": {
+        "owner": "p-louis",
+        "ref": "add-kotlin-lsp-package",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "flake-utils": "flake-utils",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "nixpkgs-kotlin-lsp": "nixpkgs-kotlin-lsp"
       }
     },
     "systems": {

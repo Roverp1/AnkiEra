@@ -20,5 +20,5 @@ class Card(TypedDict):
     word: str
     definition: str
     example_sentence: str
-    image: str
+    image_url: str | None
 

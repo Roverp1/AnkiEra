@@ -20,7 +20,7 @@ def simplify_definition(citation: Citation) -> LlmSimplifiedDefinitionResponse:
             "type": "object",
             "properties": {
                 "definition": {"type": "string"},
-                "example": {"type": "string"}
+                "example": {"type": "string"},
             },
             "required": ["definition", "example"]
         }
@@ -28,7 +28,7 @@ def simplify_definition(citation: Citation) -> LlmSimplifiedDefinitionResponse:
 
     with genai.Client(api_key=api_key) as client:
         response = client.models.generate_content( # pyright: ignore[reportUnknownMemberType]
-            model='gemini-2.5-flash',
+            model='gemini-2.5-flash-lite',
             config=response_schema,
             contents=f"""
 Jesteś doświadczonym nauczycielem polskiego jako obcego (poziom B1-B2-C1). Twoim zadaniem jest stworzyć KRÓTKĄ, NATURALNĄ, codzienną definicję w języku polskim, która naprawdę pomaga zapamiętać i zrozumieć słowo na zawsze.
@@ -69,7 +69,7 @@ definicja: {citation["note_extra"]}
 
         result: LlmSimplifiedDefinitionResponse = {
             "definition": parsed_response["definition"],
-            "example": parsed_response["example"]
+            "example": parsed_response["example"],
         }
 
 

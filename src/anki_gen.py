@@ -29,34 +29,13 @@ def generate_anki_deck(book_title: str, cards: list[Card]) -> Path:
                         {{FrontSide}}
                         <hr>
                         <div class="definition">{{Definition}}</div>
-                        {{#Image}}<img class="card-image" src="{{Image}}">{{/Image}}
                         <div class="example">{{ExampleSentence}}</div>
+                        {{#Image}}<div class="image-wrapper"><img class="card-image" src="{{Image}}"></div>{{/Image}}
                 '''
             }
         ],
 
         css='''
-            /* === FONTS === */
-            @font-face {
-                font-family: 'Futura PT';
-                src: url('FuturaCyrillicBook.ttf');
-                font-weight: normal;
-            }
-            @font-face {
-                font-family: 'Futura PT';
-                src: url('FuturaCyrillicBold.ttf');
-                font-weight: bold;
-            }
-            @font-face {
-                font-family: 'Custom Georgia';
-                src: url('Georgia.ttf');
-            }
-            @font-face {
-                font-family: 'Custom Georgia';
-                src: url('Georgia.ttf');
-                font-weight: bold;
-            }
-
             /* === SOLARIZED LIGHT THEME - MINIMAL === */
             .card {
                 font-family: 'Futura PT', Arial, sans-serif;
@@ -105,6 +84,10 @@ def generate_anki_deck(book_title: str, cards: list[Card]) -> Path:
             .example strong {
                 font-weight: bold;
             }
+            .image-wrapper {
+                display: flex;
+                justify-content: center;
+            }
             /* Image styling */
             .card-image {
                 max-width: 350px;
@@ -129,7 +112,7 @@ def generate_anki_deck(book_title: str, cards: list[Card]) -> Path:
     for card in cards:
         card_note = genanki.Note(
             model=vocabulary_model,
-            fields=[card["word"], card["definition"], card["example_sentence"], card["image"]]
+            fields=[card["word"], card["definition"], card["example_sentence"], card["image_url"]]
         )
 
         book_deck.add_note(card_note) # pyright: ignore[reportUnknownMemberType]
@@ -142,14 +125,6 @@ def generate_anki_deck(book_title: str, cards: list[Card]) -> Path:
     generated_file_path = output_path / f"{book_title}-{datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}.apkg"
 
     package = genanki.Package(book_deck)
-    
-    media_files: list[Path] = []
-    if FONT_DIR.exists():
-        for font_file in FONT_DIR.glob("*.ttf"):
-            media_files.append(font_file)
-    
-    if media_files:
-        package.media_files = media_files
     
     package.write_to_file(generated_file_path) # pyright: ignore[reportUnknownMemberType]
 

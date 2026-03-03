@@ -1,4 +1,6 @@
+import argparse
 import sys
+from typing import cast
 
 from src.anki_gen import generate_anki_deck
 from src.llm import simplify_definition
@@ -14,6 +16,15 @@ def main():
         print("Provide book title as first argument")
         sys.exit(1)
     book_title: str = sys.argv[1]
+
+    arg_parser = argparse.ArgumentParser(description="Process ReadEra citations to Anki cards")
+    _ = arg_parser.add_argument("book_title", help="Book title to searsch for")
+    _ = arg_parser.add_argument("-n", "--limit", type=int, default=None, help="Maximum number of citations to process in this run")
+
+    args = arg_parser.parse_args()
+    book_title = cast(str, args.book_title)
+    limit = cast(int, args.limit)
+
 
     backup_path = find_latest_backup()
     if backup_path is None:
@@ -35,7 +46,9 @@ def main():
 
     print(f"Found {len(filtered_citations)} new citations")
 
-    process_citations(book_title, filtered_citations)
+    citations_to_process = filtered_citations[:limit] if limit else filtered_citations
+
+    process_citations(book_title, citations_to_process)
 
 
 def process_citations(book_title: str, citations: list[Citation]) -> None:
@@ -49,14 +62,15 @@ def process_citations(book_title: str, citations: list[Citation]) -> None:
                     "word": citation["note_body"],
                     "definition": simplified_def["definition"],
                     "example_sentence": simplified_def["example"],
-                    "image": ""
+                    "image_url": ""
                     }
             cards.append(card)
-            mark_processed(citation, book_title)
             # break
         except Exception as e:
             print(f"Failed to process citation '{citation["note_body"]}: {e}")
-            continue
+            break
+
+        mark_processed(citation, book_title)
 
     if not cards:
         print("No cards were successfully created")

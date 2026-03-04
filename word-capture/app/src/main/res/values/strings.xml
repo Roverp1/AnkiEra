@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WordCapture</string>
+    <string name="capture_word">Capture Word</string>
+    <string name="add_word">Add Word</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="delete_selected">Delete Selected</string>
+    <string name="delete_confirmation">Delete %d selected items?</string>
+    <string name="enter_word">Enter word or phrase</string>
+    <string name="empty_list">No words captured yet.\nSelect text in any app and tap WordCapture.</string>
+</resources>

@@ -1,0 +1,38 @@
+# Build outputs:
+*.class
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+build/
+out/
+
+# Gradle-specific:
+.gradle/
+gradle-app.setting
+!gradle-wrapper.jar
+.gradletasknamecache
+
+# Android-specific (since you have an Android app):
+*.apk
+*.aab
+*.ap_
+*.dex
+local.properties
+.externalNativeBuild/
+.cxx/
+captures/
+
+# IDE files:
+.idea/ (except workspace.xml and tasks.xml if you want to share run configs)
+*.iml
+.DS_Store (macOS)
+kls_database.db
+
+# Other:
+*.log
+*.hprof
+**/tmp/

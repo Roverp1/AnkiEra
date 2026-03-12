@@ -4,14 +4,20 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
+import android.os.Environment
 import androidx.core.database.getStringOrNull
 import java.io.File
 
 class DatabaseHelper(private val context: Context) {
-    private val dbFile: File = File(context.getExternalFilesDir(null), "captures.db")
-    private val db: SQLiteDatabase = SQLiteDatabase.openOrCreateDatabase(dbFile, null)
+    private val dbDir = File(Environment.getExternalStorageDirectory(), "Documents/WordCapture")
+    private val dbFile: File = File(dbDir, "captures.db")
+    private val db: SQLiteDatabase by lazy {
+        dbDir.mkdirs()
+        SQLiteDatabase.openOrCreateDatabase(dbFile, null)
+    }
 
     init {
+
         val createTable =
             """
             CREATE TABLE IF NOT EXISTS captures (

@@ -1,0 +1,4 @@
+- when capturing - if capture with no definition already exists:
+  - prompt user to enter context or a definition for the capture
+  - if that capture already exists with multiple definitions:
+    - list all saved definitions of a capture

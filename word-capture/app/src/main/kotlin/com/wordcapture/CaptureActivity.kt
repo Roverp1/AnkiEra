@@ -27,7 +27,13 @@ class CaptureActivity : AppCompatActivity() {
                     Toast.makeText(this, "Captured: ${capture.word}", Toast.LENGTH_SHORT).show()
                 } catch (err: Exception) {
                     Log.e("CaptureActivity", "Failed to save word ${trimmed}", err)
-                    Toast.makeText(this, "Word was already captured", Toast.LENGTH_SHORT).show()
+                    val message =
+                        if (err.message?.contains("Duplicate") == true) {
+                            "Word was already captured"
+                        } else {
+                            "Failed to save: ${err.message}"
+                        }
+                    Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                 }
             } else {
                 Toast.makeText(this, "No text selected", Toast.LENGTH_SHORT).show()

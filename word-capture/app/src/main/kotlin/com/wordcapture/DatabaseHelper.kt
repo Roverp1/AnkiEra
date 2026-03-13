@@ -24,7 +24,7 @@ class DatabaseHelper(private val context: Context) {
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 word TEXT NOT NULL,
                 definition TEXT,
-                timestamp INTEGER NOT NULL
+                timestamp INTEGER NOT NULL DEFAULT (CAST(strftime('%s', 'now') AS INTEGER))
             )
         """
                 .trimIndent()

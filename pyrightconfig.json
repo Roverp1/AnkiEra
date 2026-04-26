@@ -1,0 +1,5 @@
+{
+  "include": ["src", "process.py"],
+  "pythonVersion": 3.13,
+  "pythonPlatform": "Linux"
+}

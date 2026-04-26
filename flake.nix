@@ -68,6 +68,8 @@
               kotlin
               kotlin-language-server
               ktfmt
+
+              sqlite
             ];
 
             ANDROID_HOME = "${androidComposition.androidsdk}/libexec/android-sdk";
